@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Validador com Regex</title>
+
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #d1d5db;
+      --shadow: rgba(0, 0, 0, 0.08);
+      --valid-bg: #dcfce7;
+      --valid-text: #166534;
+      --invalid-bg: #fee2e2;
+      --invalid-text: #991b1b;
+      --warning-bg: #fef3c7;
+      --warning-text: #92400e;
+      --code-bg: #111827;
+      --code-text: #93c5fd;
+    }
+
+    body.dark {
+      --bg: #111827;
+      --card: #1f2937;
+      --text: #f9fafb;
+      --muted: #d1d5db;
+      --primary: #60a5fa;
+      --primary-hover: #3b82f6;
+      --border: #374151;
+      --shadow: rgba(0, 0, 0, 0.25);
+      --valid-bg: #064e3b;
+      --valid-text: #bbf7d0;
+      --invalid-bg: #7f1d1d;
+      --invalid-text: #fecaca;
+      --warning-bg: #78350f;
+      --warning-text: #fde68a;
+      --code-bg: #030712;
+      --code-text: #bfdbfe;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.3s, color 0.3s;
+    }
+
+    header {
+      padding: 32px 20px;
+      text-align: center;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+    }
+
+    header p {
+      margin: 10px 0 0;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 1050px;
+      margin: 30px auto;
+      padding: 0 20px;
+    }
+
+    section {
+      background: var(--card);
+      padding: 24px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    p {
+      line-height: 1.6;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: var(--primary);
+    }
+
+    code {
+      display: block;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 15px;
+      border-radius: 8px;
+      overflow-x: auto;
+      margin: 15px 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    button {
+      border: none;
+      background: var(--primary);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: var(--primary-hover);
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 20px;
+    }
+
+    .resultado {
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 8px;
+      display: none;
+      font-weight: bold;
+    }
+
+    .valido {
+      display: block;
+      background: var(--valid-bg);
+      color: var(--valid-text);
+    }
+
+    .invalido {
+      display: block;
+      background: var(--invalid-bg);
+      color: var(--invalid-text);
+    }
+
+    .aviso {
+      display: block;
+      background: var(--warning-bg);
+      color: var(--warning-text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .checkbox-area {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .checkbox-area label {
+      font-weight: normal;
+      margin: 0;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .checkbox-area input {
+      width: auto;
+    }
+
+    .regras {
+      margin-top: 15px;
+      padding-left: 20px;
+      color: var(--muted);
+    }
+
+    .regras li {
+      margin-bottom: 8px;
+    }
+
+    .regras li.ok {
+      color: var(--valid-text);
+      font-weight: bold;
+    }
+
+    .regras li.erro {
+      color: var(--invalid-text);
+      font-weight: bold;
+    }
+
+    .descricao {
+      color: var(--muted);
+      margin-top: 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 700px) {
+      .grid,
+      .checkbox-area {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 1.6rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Validador com Regex</h1>
+    <p>Teste e interprete validações comuns em tempo real</p>
+  </header>
+
+  <main>
+    <div class="top-actions">
+      <button id="btnTema" type="button">Alternar tema</button>
+    </div>
+
+    <section>
+      <h2>Escolha o tipo de validação</h2>
+      <p class="descricao">
+        Digite um valor e veja a validação acontecer enquanto você escreve.
+      </p>
+
+      <label for="tipoValidacao">Validador</label>
+      <select id="tipoValidacao">
+        <option value="email">E-mail</option>
+        <option value="cpf">CPF</option>
+        <option value="telefone">Telefone</option>
+        <option value="cep">CEP</option>
+        <option value="url">URL</option>
+        <option value="senha">Senha personalizada</option>
+      </select>
+
+      <label for="valor">Digite o valor</label>
+      <input type="text" id="valor" placeholder="Exemplo: victor@email.com" autocomplete="off" />
+
+      <div id="resultado" class="resultado"></div>
+    </section>
+
+    <section id="areaSenha">
+      <h2>Regras personalizadas da senha</h2>
+      <p class="descricao">
+        Altere as regras abaixo para personalizar a validação da senha.
+      </p>
+
+      <div class="grid">
+        <div>
+          <label for="minCaracteres">Mínimo de caracteres</label>
+          <input type="number" id="minCaracteres" value="8" min="1" />
+        </div>
+
+        <div>
+          <label for="maxCaracteres">Máximo de caracteres</label>
+          <input type="number" id="maxCaracteres" value="20" min="1" />
+        </div>
+      </div>
+
+      <div class="checkbox-area">
+        <label>
+          <input type="checkbox" id="maiuscula" checked />
+          Exigir letra maiúscula
+        </label>
+
+        <label>
+          <input type="checkbox" id="minuscula" checked />
+          Exigir letra minúscula
+        </label>
+
+        <label>
+          <input type="checkbox" id="numero" checked />
+          Exigir número
+        </label>
+
+        <label>
+          <input type="checkbox" id="especial" checked />
+          Exigir caractere especial
+        </label>
+      </div>
+
+      <ul id="listaRegras" class="regras"></ul>
+    </section>
+
+    <section>
+      <h2>Regex utilizada</h2>
+      <code id="regexAtual"></code>
+
+      <h2>Explicação</h2>
+      <p id="explicacao"></p>
+    </section>
+  </main>
+
+  <footer>
+    Página criada para estudo de validações com Regex
+  </footer>
+
+  <script>
+    const body = document.body;
+    const btnTema = document.getElementById("btnTema");
+
+    const tipoValidacao = document.getElementById("tipoValidacao");
+    const valor = document.getElementById("valor");
+    const resultado = document.getElementById("resultado");
+
+    const regexAtual = document.getElementById("regexAtual");
+    const explicacao = document.getElementById("explicacao");
+
+    const areaSenha = document.getElementById("areaSenha");
+    const listaRegras = document.getElementById("listaRegras");
+
+    const minCaracteres = document.getElementById("minCaracteres");
+    const maxCaracteres = document.getElementById("maxCaracteres");
+    const maiuscula = document.getElementById("maiuscula");
+    const minuscula = document.getElementById("minuscula");
+    const numero = document.getElementById("numero");
+    const especial = document.getElementById("especial");
+
+    btnTema.addEventListener("click", () => {
+      body.classList.toggle("dark");
+
+      if (body.classList.contains("dark")) {
+        btnTema.textContent = "Tema claro";
+      } else {
+        btnTema.textContent = "Tema escuro";
+      }
+    });
+
+    const validadores = {
+      email: {
+        regex: /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9\-]+(?:\.[a-zA-Z0-9\-]+)*\.[a-zA-Z]{2,}$/,
+        texto: "Valida se o texto possui uma estrutura comum de e-mail, com nome de usuário, arroba, domínio e extensão. Exemplo: usuario@email.com.",
+        exemplo: "Exemplo: victor@email.com"
+      },
+
+      telefone: {
+        regex: /^\(?\d{2}\)?\s?\d{4,5}-?\d{4}$/,
+        texto: "Valida telefones brasileiros com DDD. Aceita formatos como (11) 99999-9999, 11999999999 ou 11 9999-9999.",
+        exemplo: "Exemplo: (11) 99999-9999"
+      },
+
+      cep: {
+        regex: /^\d{5}-?\d{3}$/,
+        texto: "Valida CEP brasileiro com ou sem hífen. Exemplo: 01001-000 ou 01001000.",
+        exemplo: "Exemplo: 01001-000"
+      },
+
+      url: {
+        regex: /^(https?:\/\/)?([\w\-]+\.)+[\w\-]{2,}(\/[\w\-._~:/?#[\]@!$&'()*+,;=]*)?$/,
+        texto: "Valida URLs simples, aceitando endereços com ou sem http ou https. Exemplo: https://www.google.com.",
+        exemplo: "Exemplo: https://www.google.com"
+      }
+    };
+
+    function mostrarResultado(mensagem, classe) {
+      resultado.textContent = mensagem;
+      resultado.className = "resultado " + classe;
+      resultado.style.display = "block";
+    }
+
+    function limparResultado() {
+      resultado.textContent = "";
+      resultado.className = "resultado";
+      resultado.style.display = "none";
+    }
+
+    function validarCPF(cpf) {
+      cpf = cpf.replace(/[^\d]+/g, "");
+
+      if (cpf.length !== 11) return false;
+      if (/^(\d)\1+$/.test(cpf)) return false;
+
+      let soma = 0;
+      let resto;
+
+      for (let i = 1; i <= 9; i++) {
+        soma += Number(cpf.charAt(i - 1)) * (11 - i);
+      }
+
+      resto = (soma * 10) % 11;
+
+      if (resto === 10 || resto === 11) {
+        resto = 0;
+      }
+
+      if (resto !== Number(cpf.charAt(9))) {
+        return false;
+      }
+
+      soma = 0;
+
+      for (let i = 1; i <= 10; i++) {
+        soma += Number(cpf.charAt(i - 1)) * (12 - i);
+      }
+
+      resto = (soma * 10) % 11;
+
+      if (resto === 10 || resto === 11) {
+        resto = 0;
+      }
+
+      return resto === Number(cpf.charAt(10));
+    }
+
+    function validarSenha(senha) {
+      const regras = [];
+
+      let min = Number(minCaracteres.value);
+      let max = Number(maxCaracteres.value);
+
+      if (!min || min < 1) {
+        min = 1;
+      }
+
+      if (!max || max < 1) {
+        max = 1;
+      }
+
+      regras.push({
+        texto: `Ter no mínimo ${min} caracteres`,
+        valido: senha.length >= min
+      });
+
+      regras.push({
+        texto: `Ter no máximo ${max} caracteres`,
+        valido: senha.length <= max
+      });
+
+      if (maiuscula.checked) {
+        regras.push({
+          texto: "Conter pelo menos uma letra maiúscula",
+          valido: /[A-Z]/.test(senha)
+        });
+      }
+
+      if (minuscula.checked) {
+        regras.push({
+          texto: "Conter pelo menos uma letra minúscula",
+          valido: /[a-z]/.test(senha)
+        });
+      }
+
+      if (numero.checked) {
+        regras.push({
+          texto: "Conter pelo menos um número",
+          valido: /\d/.test(senha)
+        });
+      }
+
+      if (especial.checked) {
+        regras.push({
+          texto: "Conter pelo menos um caractere especial",
+          valido: /[!@#$%^&*(),.?":{}|<>_\-+=\/\\[\];']/.test(senha)
+        });
+      }
+
+      listaRegras.innerHTML = "";
+
+      regras.forEach(regra => {
+        const li = document.createElement("li");
+        li.textContent = regra.texto;
+        li.className = regra.valido ? "ok" : "erro";
+        listaRegras.appendChild(li);
+      });
+
+      return regras.every(regra => regra.valido);
+    }
+
+    function gerarRegexSenha() {
+      let min = Number(minCaracteres.value);
+      let max = Number(maxCaracteres.value);
+
+      if (!min || min < 1) min = 1;
+      if (!max || max < 1) max = 1;
+
+      let regex = "^";
+
+      if (maiuscula.checked) regex += "(?=.*[A-Z])";
+      if (minuscula.checked) regex += "(?=.*[a-z])";
+      if (numero.checked) regex += "(?=.*\\d)";
+      if (especial.checked) regex += "(?=.*[!@#$%^&*(),.?\":{}|<>_\\-+=\\/\\\\\\[\\];'])";
+
+      regex += `.{${min},${max}}$`;
+
+      return regex;
+    }
+
+    function atualizarTela() {
+      const tipo = tipoValidacao.value;
+      const texto = valor.value.trim();
+
+      limparResultado();
+
+      if (tipo === "senha") {
+        areaSenha.style.display = "block";
+        regexAtual.textContent = gerarRegexSenha();
+        explicacao.textContent = "A senha é validada com regras personalizadas. Você pode escolher tamanho mínimo, máximo, letras maiúsculas, minúsculas, números e caracteres especiais.";
+        valor.placeholder = "Exemplo: Senha@123";
+
+        const min = Number(minCaracteres.value);
+        const max = Number(maxCaracteres.value);
+
+        if (min > max) {
+          listaRegras.innerHTML = "";
+          mostrarResultado("O mínimo de caracteres não pode ser maior que o máximo.", "aviso");
+          return;
+        }
+
+        if (texto === "") {
+          listaRegras.innerHTML = "";
+          return;
+        }
+
+        if (validarSenha(texto)) {
+          mostrarResultado("Senha válida!", "valido");
+        } else {
+          mostrarResultado("Senha inválida. Verifique as regras abaixo.", "invalido");
+        }
+
+        return;
+      }
+
+      areaSenha.style.display = "none";
+      listaRegras.innerHTML = "";
+
+      if (tipo === "cpf") {
+        regexAtual.textContent = "^\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}$ + validação matemática dos dígitos verificadores";
+        explicacao.textContent = "O CPF primeiro passa por uma verificação de formato e depois por uma validação matemática dos dígitos verificadores. Isso evita aceitar CPFs falsos como 111.111.111-11.";
+        valor.placeholder = "Exemplo: 123.456.789-09";
+
+        if (texto === "") return;
+
+        const formatoCPF = /^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/.test(texto);
+
+        if (!formatoCPF) {
+          mostrarResultado("CPF inválido. Use 11 números, com ou sem pontos e hífen.", "invalido");
+          return;
+        }
+
+        if (validarCPF(texto)) {
+          mostrarResultado("CPF válido!", "valido");
+        } else {
+          mostrarResultado("CPF inválido.", "invalido");
+        }
+
+        return;
+      }
+
+      const validador = validadores[tipo];
+
+      regexAtual.textContent = validador.regex.toString();
+      explicacao.textContent = validador.texto;
+      valor.placeholder = validador.exemplo;
+
+      if (texto === "") return;
+
+      if (validador.regex.test(texto)) {
+        mostrarResultado("Valor válido!", "valido");
+      } else {
+        mostrarResultado("Valor inválido.", "invalido");
+      }
+    }
+
+    tipoValidacao.addEventListener("change", () => {
+      valor.value = "";
+      listaRegras.innerHTML = "";
+      atualizarTela();
+    });
+
+    valor.addEventListener("input", atualizarTela);
+
+    minCaracteres.addEventListener("input", atualizarTela);
+    maxCaracteres.addEventListener("input", atualizarTela);
+    maiuscula.addEventListener("change", atualizarTela);
+    minuscula.addEventListener("change", atualizarTela);
+    numero.addEventListener("change", atualizarTela);
+    especial.addEventListener("change", atualizarTela);
+
+    btnTema.textContent = "Tema escuro";
+    atualizarTela();
+  </script>
+</body>
+</html>
